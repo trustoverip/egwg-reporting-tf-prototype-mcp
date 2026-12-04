@@ -1,12 +1,12 @@
-import { LocalIndex } from 'vectra'
 import { embedBatch } from './embed.js'
 import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { chunkMetadata, isNormalizedDocument, toEmbeddedChunks } from './chunks.js'
+import type { EmbeddedChunk } from './types.js'
 import { dataDir } from './documents.js'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+import type { IndexBackend, IndexedChunk } from './index-backend.js'
+import { openBackend } from './open-backend.js'
 
 const DEFAULT_BATCH_SIZE = 32
 
@@ -84,10 +84,10 @@ async function readDocuments(dir: string): Promise<string[]> {
   return entries.filter((name) => name.endsWith('.json')).sort()
 }
 
-async function indexedDocs(index: LocalIndex): Promise<Map<string, string[]>> {
-  const docs = new Map<string, string[]>()
+async function indexedDocs(index: IndexBackend): Promise<Map<string, IndexedChunk[]>> {
+  const docs = new Map<string, IndexedChunk[]>()
 
-  for (const item of await index.listItems()) {
+  for (const item of await index.listChunks()) {
     const id = item.metadata.document_id as string | undefined
     if (!id) {
       throw new Error(
@@ -95,23 +95,26 @@ async function indexedDocs(index: LocalIndex): Promise<Map<string, string[]>> {
           'Run `npm run ingest -- --rebuild`.'
       )
     }
-    const itemIds = docs.get(id)
-    if (itemIds) itemIds.push(item.id)
-    else docs.set(id, [item.id])
+    const items = docs.get(id)
+    if (items) items.push(item)
+    else docs.set(id, [item])
   }
 
   return docs
 }
 
-export async function ingest(indexPath: string, options: Options) {
-  const index = new LocalIndex(indexPath)
+function isComplete(stored: IndexedChunk[], expected: EmbeddedChunk[]): boolean {
+  const ids = new Set(stored.map((item) => item.metadata.chunk_id))
+  return stored.length === expected.length && expected.every((chunk) => ids.has(chunk.chunk_id))
+}
 
-  if (options.rebuild && (await index.isIndexCreated())) {
+export async function ingest(index: IndexBackend, options: Options, embed = embedBatch) {
+  if (options.rebuild && (await index.isCreated())) {
     console.log('Rebuilding: deleting existing index')
-    await index.deleteIndex()
+    await index.drop()
   }
-  if (!(await index.isIndexCreated())) {
-    await index.createIndex()
+  if (!(await index.isCreated())) {
+    await index.create()
   }
 
   const files = await readDocuments(options.dataDir)
@@ -119,7 +122,7 @@ export async function ingest(indexPath: string, options: Options) {
     throw new Error(`No .json documents in ${options.dataDir}`)
   }
 
-  const already = options.rebuild ? new Map<string, string[]>() : await indexedDocs(index)
+  const already = options.rebuild ? new Map<string, IndexedChunk[]>() : await indexedDocs(index)
   if (already.size > 0) {
     console.log(`Resuming: ${already.size} document(s) already indexed`)
   }
@@ -160,32 +163,26 @@ export async function ingest(indexPath: string, options: Options) {
 
     present.add(doc.identifier)
 
-    if (already.has(doc.identifier)) {
-      skipped++
-      continue
-    }
-
     const chunks = toEmbeddedChunks(doc)
-    if (chunks.length === 0) {
+    const stored = already.get(doc.identifier) ?? []
+    if (chunks.length === 0 || isComplete(stored, chunks)) {
       skipped++
       continue
     }
 
-    const vectors = await embedBatch(
+    if (stored.length > 0) {
+      console.warn(`  ! ${file} is incompletely indexed (${stored.length}/${chunks.length} chunks), replacing`)
+    }
+
+    const vectors = await embed(
       chunks.map((chunk) => chunk.text),
       options.batchSize
     )
 
-    await index.beginUpdate()
-    try {
-      for (let i = 0; i < chunks.length; i++) {
-        await index.insertItem({ vector: vectors[i], metadata: chunkMetadata(chunks[i]) })
-      }
-      await index.endUpdate()
-    } catch (error) {
-      await index.cancelUpdate()
-      throw error
-    }
+    await index.update({
+      remove: stored.map((item) => item.id),
+      add: chunks.map((chunk, i) => ({ vector: vectors[i], metadata: chunkMetadata(chunk) })),
+    })
 
     done++
     chunkTotal += chunks.length
@@ -208,19 +205,8 @@ export async function ingest(indexPath: string, options: Options) {
   }
 
   if (options.prune && stale.length > 0) {
-    await index.beginUpdate()
-    try {
-      for (const id of stale) {
-        for (const itemId of already.get(id)!) {
-          await index.deleteItem(itemId)
-        }
-        pruned++
-      }
-      await index.endUpdate()
-    } catch (error) {
-      await index.cancelUpdate()
-      throw error
-    }
+    await index.update({ remove: stale.flatMap((id) => already.get(id)!.map((item) => item.id)) })
+    pruned = stale.length
   }
 
   console.log(
@@ -241,6 +227,10 @@ export async function ingest(indexPath: string, options: Options) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const options = parseArgs(process.argv.slice(2))
-  const indexPath = path.join(__dirname, '..', '.index')
-  await ingest(indexPath, options)
+  const index = await openBackend()
+  try {
+    await ingest(index, options)
+  } finally {
+    await index.close()
+  }
 }

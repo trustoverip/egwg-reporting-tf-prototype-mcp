@@ -23,7 +23,12 @@ jobs:
   synthetic-prototype:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [vectra, warm]
     env:
+      TOIP_INDEX_BACKEND: ${{ matrix.backend }}
       TOIP_DEMO_OUTPUT: ${{ github.workspace }}/.prototype-demo
       TOIP_DATA_DIR: ${{ github.workspace }}/.prototype-demo/curated
     steps:
@@ -95,7 +100,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: prototype-e2e-evidence
+          name: prototype-e2e-evidence-${{ matrix.backend }}
           path: |
             .prototype-demo/manifest.json
             .prototype-demo/mcp-client-report.json

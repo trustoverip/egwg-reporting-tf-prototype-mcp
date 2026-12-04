@@ -1,18 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { LocalIndex } from 'vectra'
 import { z } from 'zod'
-import path from 'path'
-import { fileURLToPath } from 'url'
 import { documentStore, invalidDocumentIds, toSearchResult } from './documents.js'
 import { summarizeIndexedDocuments } from './document-listing.js'
 import { summarizeResolutions } from './resolution-summary.js'
+import { openBackend } from './open-backend.js'
 import { matchesWg, search } from './search.js'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const INDEX_PATH = path.join(__dirname, '..', '.index')
-
-const index = new LocalIndex(INDEX_PATH)
+const index = await openBackend({ readOnly: true })
 
 const server = new McpServer({
   name: 'toip-knowledge-base',
@@ -34,7 +29,7 @@ server.tool(
       .describe('Allow several chunks from the same document instead of the best one each'),
   },
   async ({ query, top_k, filter_wg, all_chunks }) => {
-    if (!(await index.isIndexCreated())) {
+    if (!(await index.isCreated())) {
       return {
         content: [{ type: 'text' as const, text: 'No index found. Run `npm run ingest` first.' }],
         isError: true,
@@ -125,7 +120,7 @@ server.tool(
     offset: z.number().int().min(0).default(0).describe('Documents to skip, for paging'),
   },
   async ({ filter_wg, content_type, limit, offset }) => {
-    if (!(await index.isIndexCreated())) {
+    if (!(await index.isCreated())) {
       return {
         content: [{ type: 'text' as const, text: 'No index found. Run `npm run ingest` first.' }],
         isError: true,
@@ -134,7 +129,7 @@ server.tool(
 
     const [documents, invalidIds] = await Promise.all([documentStore(), invalidDocumentIds()])
     const { docs, withheldIds, allWithheld } = summarizeIndexedDocuments(
-      await index.listItems(), documents
+      await index.listChunks(), documents
     )
 
     const wantedType = content_type?.toLowerCase()

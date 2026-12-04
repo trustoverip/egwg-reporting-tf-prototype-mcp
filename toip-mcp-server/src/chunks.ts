@@ -1,6 +1,7 @@
 import type { EmbeddedChunk, NormalizedDocument } from './types.js'
 
 export const EMBEDDING_MODEL = 'bge-small-en-v1.5'
+export const EMBEDDING_DIMENSIONS = 384
 
 const CHUNK_SIZE = 500
 const CHUNK_OVERLAP = 50

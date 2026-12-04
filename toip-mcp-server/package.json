@@ -11,7 +11,8 @@
     "ingest": "tsx src/ingest.ts",
     "query": "tsx src/query.ts",
     "test": "tsx --test test/*.test.ts",
-    "check-consistency": "tsx src/check-consistency.ts"
+    "check-consistency": "tsx src/check-consistency.ts",
+    "compare-backends": "tsx test/compare-backends.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -24,5 +25,8 @@
     "@types/node": "^26.6.6",
     "tsx": "^4.0.0",
     "typescript": "^7.0.2"
+  },
+  "optionalDependencies": {
+    "warm-memory": "0.7.7"
   }
 }

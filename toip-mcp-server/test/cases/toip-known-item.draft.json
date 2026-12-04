@@ -1,0 +1,223 @@
+[
+  {
+    "id": "tswg-2025-12-09",
+    "tag": "exact",
+    "query": "red teaming DID methods and the did:cel method",
+    "expected_document_ids": [
+      "urn:said:ECoxdE-kOmqW4maJQtuty-Izw7Q7-hlvSlI6jtUwv7FJ",
+      "urn:said:EJEnkGdgHy8LRb-u68yOY0NcYaIt9A6D8rk105IuXWLg",
+      "urn:said:EFYt2pvKKUg5HCgsVKgATYCG8wDOSIZjjvFfRCx7Iz2B"
+    ],
+    "note": "2025-12-09 \"Technology Stack (TSWG) Monthly Plenary NAEU\" recording: AI Summary, Transcript; also relevant: 1 other document(s)"
+  },
+  {
+    "id": "cred-spec-2026-09-29",
+    "tag": "paraphrase",
+    "query": "postponing zero-knowledge proof issues in the credential specification until the dedicated task force weighs in",
+    "expected_document_ids": [
+      "urn:said:EDRhGbFLOXxHA-pZAqsjKOII-mAH6KpILIePdld-jSCP",
+      "urn:said:EHAyo1kwJNz7C-y7yWeObhJzBeIB-Fqt8gcsAXN-YPrG",
+      "urn:said:ELBbQUrZY36l6c95DGlJotXVAm96eWRxUYaNlS15iBv7"
+    ],
+    "note": "2026-09-29 \"DTGWG Credentials Specification Task Force Meeting\" recording: AI Summary, Transcript; also relevant: 1 other document(s)"
+  },
+  {
+    "id": "steering-2026-05-20",
+    "tag": "exact",
+    "query": "replace permalinks with DOIs from Zenodo",
+    "expected_document_ids": [
+      "urn:said:EEipABI8mkMK03fQ1RnDQzYNgBnxpDkOt_HcDZp2I_u_",
+      "urn:said:EJRnpUd6iBNJ0ypxqwIGYL_xih7WrQxmW22U5DOpAUwv"
+    ],
+    "note": "2026-05-20 \"Steering Committee\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "dtgwg-2026-10-21",
+    "tag": "exact",
+    "query": "PHP vulnerability Rotterdam port and the Green Build conference",
+    "filter_wg": "Decentralized Trust Graph",
+    "expected_document_ids": [
+      "urn:said:ECPM0F724PA6PdiSXvveOlYZOknMssw4tVwblGg0WmTs",
+      "urn:said:EG9pKwV7y3SE448lG1Kz4_KnJ_FJNIG-8xbiHN77xslF",
+      "urn:said:EHRAX7hGluVC1U5NwOFvE8m653ef4Z8rhutVeCekQpZ3"
+    ],
+    "note": "2026-10-21 \"Decentralized Trust Graph Working Group Weekly Meeting - AM/EU Time Zone\" recording: AI Summary, ClosedCaptioning, Transcript"
+  },
+  {
+    "id": "ai-human-trust-2026-09-03",
+    "tag": "exact",
+    "query": "an AI coding assistant that argues and ignores instructions, and an agent design that enforces scope and fixed workflows",
+    "expected_document_ids": [
+      "urn:said:EDiFQzhPJ6_wfTtqRZaVfDzkZKsehhKR-p9x-_5F0kN4",
+      "urn:said:EHDM8R6LV4xNc62kzkhVVLZos47JvyoUDinN2mA56a6v"
+    ],
+    "note": "2026-09-03 \"ToIP: AI and Human Trust WG\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "tswg-apac-2026-10-06",
+    "tag": "exact",
+    "query": "TSP sender identifier in HPKE as an optional field",
+    "expected_document_ids": [
+      "urn:said:EHbWTksQnGV9TbCKWvJxDRBO_ZzCXYJ3ri0mO9VVO8rU",
+      "urn:said:EIFrKXgudbiadWy_UCUHyxSyGGB3KjIE0Z4oQPtkfyd-",
+      "urn:said:EIw_4vkFAl8-aiRvLeDxNANY_W8aDf9NSpCkDroPznhe",
+      "urn:said:EOPmhCZ0TmZBMSpY3V-Vrd6Gowin2KEA4TxZppneuM1A"
+    ],
+    "note": "2026-10-06 \"Technology Stack (TSWG) Quarterly Plenary APAC\" recording: AI Summary, ClosedCaptioning, Transcript; also relevant: 1 other document(s)"
+  },
+  {
+    "id": "dmrwg-2025-06-24",
+    "tag": "exact",
+    "query": "a traveler profile that carries preferences through each stage of a trip",
+    "expected_document_ids": [
+      "urn:said:EHrLh-C8OLEX1uujQeH1ny4j3_MspCCQ09-ZyIYO_8mR",
+      "urn:said:EO2R3mvvZUJiFJkgBVMsjD6LGUWEaZpnQ5OglUxZhcoz"
+    ],
+    "note": "2025-06-24 \"Data Modelling & Representation (DMRWG) Bi-Weekly NAEU\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "trust-registry-2026-01-08",
+    "tag": "exact",
+    "query": "COG trust registry public review and the Linux Foundation Member Summit",
+    "expected_document_ids": [
+      "urn:said:EIZHhyiOFsVLd_JyENXKUKXFhB-43vvTIn0cGHAIMARU",
+      "urn:said:ENKKfT2CIxeSnUyZpM6gkOyH_97lOp5VIUoImP_JSeIw"
+    ],
+    "note": "2026-01-08 \"ToIP: Trust Registry TF (TSWG) Weekly NAEU\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "bst-2025-08-15",
+    "tag": "exact",
+    "query": "letting software agents act on a person's behalf with limited authority instead of travel agents",
+    "filter_wg": "Bite-Size",
+    "expected_document_ids": [
+      "urn:said:ELrC8AIBrU1mIi9rFuMVTWhJPePxislBbDgfrs6cEQ6_",
+      "urn:said:EPmxlRPjH1uab0y_Bu_1zilC0u9OBArwpO4A36d34V-P"
+    ],
+    "note": "2025-08-15 \"Bite-Size Trust Task Force\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "dtgwg-apac-2026-09-17",
+    "tag": "exact",
+    "query": "Linux Plumbers Conference and ZKP contributions from Berkeley",
+    "expected_document_ids": [
+      "urn:said:EC779myc9MeKC7JTOd44Ohj9f-DY_6pgAU1Qs4CJF3GH",
+      "urn:said:EFa3cYtKat8EdhMQTEXDKD4XZP4hnt-BvreM3v9KHo9o",
+      "urn:said:EGLoj5RyYP2vRBPUydt40TXWPiCvnjyFcVkApaM4FtRz"
+    ],
+    "note": "2026-09-17 \"Decentralized Trust Graph Working Group Weekly Meeting - APAC Time Zone\" recording: AI Summary, ClosedCaptioning, Transcript"
+  },
+  {
+    "id": "didwebs-2026-06-16",
+    "tag": "exact",
+    "query": "dossier spec joint issuance with M of N votes",
+    "expected_document_ids": [
+      "urn:said:EHKJSOJHvG4LPHEkK9i6mW2BOJAeQMGxUFG78Zfud2J5",
+      "urn:said:EJ5hVNyqBLsSDJGpGPoPYFpVdNmJqJk-c12r3MFgffi1",
+      "urn:said:EKNWCxK530upZOc2gXKjGmGDJ-QyGkdubIZ3mx6aOkXf",
+      "urn:said:ENq5RSyA9kFW3D_3AqU17_dmnYcF1uTMx2-vhAtg3Bx2",
+      "urn:said:EJDe2rvi5-t7lhRgAhG_R-BVRljvGnvyMjkxzXSJQ8gx",
+      "urn:said:EK3FmsQJx6bp8PEFAjL1e8w8XII22qAqeAV_Dk2FJMRc",
+      "urn:said:EItq_q9LAGwxywGNKInNygdTscICchZKA8EhQWIYdS1d"
+    ],
+    "note": "2026-06-16 \"KSWG did:webs Task Force\" recording: AI Summary, Transcript; also relevant: 5 other document(s)"
+  },
+  {
+    "id": "trust-registry-apac-2026-07-16",
+    "tag": "paraphrase",
+    "query": "whether to call it a registry or a directory, and why the word matters for sovereignty",
+    "expected_document_ids": [
+      "urn:said:EELDglhAbAj-hwX6Px9SgCOug__bPzngh9bKrtl3F9sx",
+      "urn:said:EEwV_0Y1exCBX4IT-pzR3gE1N4VX5e2wuF7qe44Yj4du"
+    ],
+    "note": "2026-07-16 \"Trust Registry TF Monthly Meeting - APAC Time Zone\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "egwg-gov-arch-2025-03-05",
+    "tag": "exact",
+    "query": "keeping technical design separate from governance while collecting use cases for the four deliverables",
+    "expected_document_ids": [
+      "urn:said:EKDFxz43h-ANmLC14EKH0rO1Y30vGx9U2xiizyGbPHGs",
+      "urn:said:EKJLfhE33HGiqfV0Ct88q98-J-2yh15P4RZa3s-UP-xH"
+    ],
+    "note": "2025-03-05 \"Governance Architecture TF (EGWG) Bi-Weekly NAEU\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "egwg-2026-05-14",
+    "tag": "exact",
+    "query": "biometrics task force, age verification and Consumer Reports",
+    "expected_document_ids": [
+      "urn:said:EA7mXY-WgwjUU_j7W1_nC5ttFB3Dg6aZMzb4UC_Og-QS",
+      "urn:said:EFAkzbYzvw8XruE7xerU_gMOEDpifeHy_Qij_vf69vuo",
+      "urn:said:ENy3EFDrRUVa6dvrTl48P8s5GtOhyD3QCV4-N33vtCG1"
+    ],
+    "note": "2026-05-14 \"Ecosystem & Governance (EGWG) Monthly NAEU\" recording: AI Summary, ClosedCaptioning, Transcript"
+  },
+  {
+    "id": "risk-harms-2025-12-09",
+    "tag": "exact",
+    "query": "a spreadsheet that maps each topic to its risks, likelihood, consequences and controls",
+    "filter_wg": "Risk Assessment",
+    "expected_document_ids": [
+      "urn:said:EFRccaRpajqvmd-Yspj9vS_fXiMLNJBnZ7lcBSWOWJ9j",
+      "urn:said:ELB-6MWihaHn7bU8BcPKKKzKaSpN5CSAqoM3kZYLGAD7"
+    ],
+    "note": "2025-12-09 \"Risk Assessment and Human Harms TF of the ToIP\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "ctwg-2026-03-02",
+    "tag": "exact",
+    "query": "reserving a DOI in Zenodo before making the GitHub release of a Spec-Up-T specification",
+    "expected_document_ids": [
+      "urn:said:EEGtKdsYM8AdK3S7LCyOfiNEFwu8_4_pdhAsoxAOcURZ",
+      "urn:said:EJnr4ua3TII3oXfE2-Cs9GDIWcOnjjNUjt1lO6Exl6cc"
+    ],
+    "note": "2026-03-02 \"Concepts and Terminology (CTWG) Monthly NAEU\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "htx-2026-10-20",
+    "tag": "exact",
+    "query": "a toolkit for creating value that complements harm prevention, explained with the far side of the moon",
+    "expected_document_ids": [
+      "urn:said:EEEOAUeypVBeuJ48I1L-QTz-MKpnZma6Tm2gzKNhyGoe",
+      "urn:said:EHUfbSnyY_gkbuDMBvS6FWUSU43L4PKM-bxShmHbLq41",
+      "urn:said:EOlsoEg_Sbcr2nWzkN1DAynsHf9gC3rV-xTC8Yt51c_8",
+      "urn:said:ECF-sDzcmGhfRd-UmQuUvyVBjp2Pj0FXj3VIQL2LQg3J"
+    ],
+    "note": "2026-10-20 \"DTGWG Human Trust Experience Task Force Meeting\" recording: AI Summary, ClosedCaptioning, Transcript; also relevant: 1 other document(s)"
+  },
+  {
+    "id": "trust-registry-amer-2026-08-20",
+    "tag": "exact",
+    "query": "ICAO public key directory and driver's license recognition",
+    "expected_document_ids": [
+      "urn:said:EBsYQpEjgw_TjZoSOCuM5oREnugvTZTq15S-N0MQy37Q",
+      "urn:said:EG3OuGlvdTnBEzfCcADKc0eGEswaBzXvNEtnyTPfMZJ-"
+    ],
+    "note": "2026-08-20 \"Trust Registry TF Monthly Meeting- AMERICAS+EMEA Time Zone\" recording: AI Summary, Transcript"
+  },
+  {
+    "id": "bst-2026-04-27",
+    "tag": "exact",
+    "query": "why rotating your signing keys can let someone else pretend to be you",
+    "expected_document_ids": [
+      "urn:said:EC23x2MEl6VzmBMgei7ilx0fAzNKe9ra-dX9GKy4vaGV",
+      "urn:said:EMFcpca7zO5fbZFFXT2AzCMYMsg4VdKEJlZ2DM_ftK9I",
+      "urn:said:EDyLKg7h5Yt2JFt0ohqrGzISprHccK2ct4eR_ufkk0ga",
+      "urn:said:EL7DXt63yHlQ1DoMkMjvwQ0rP6BXdQHZtXXLBInFOwdD",
+      "urn:said:EDWawFPbYIjJtIVlUI_Usqtl8hYgNPU9Xef7WoY1ioug",
+      "urn:said:EIzS1Z0OgGrLYx2QH6Y4J-LQbTJ0uCs46aW9ovT6gcie"
+    ],
+    "note": "2026-04-27 \"ToIP: Bite-Size Trust Task Force\" recording: AI Summary, Transcript; also relevant: 4 other document(s)"
+  },
+  {
+    "id": "kswg-2026-09-08",
+    "tag": "exact",
+    "query": "ACDC field renamed from UUID to unique entropy",
+    "expected_document_ids": [
+      "urn:said:EA0q3vy-OZRSbh4IG9jwuTInZg81VFTyEqq3TMMexyoy",
+      "urn:said:EDdbvLcyUPeu0rOmbetDYwM0d6IqQ8kc2b7k1STT1HFT"
+    ],
+    "note": "2026-09-08 \"KERI Suite (KSWG) Monthly NAEU\" recording: AI Summary, Transcript"
+  }
+]

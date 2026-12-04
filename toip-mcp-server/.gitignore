@@ -3,3 +3,4 @@ dist/
 .index/
 local_cache/
 .env
+.index-warm/

@@ -16,13 +16,16 @@
  * which is exactly what a compressed score scale needs — it does not care that
  * one signal spans 0.73-0.76 and the other 0-1.
  *
+ * A backend with its own lexical search also adds its term matches to the
+ * candidates.
+ *
  * The hit also carries the query terms it actually contains. That is a far
  * more useful "did we find anything" signal than any score: zero matched terms
  * means the corpus probably does not answer the question, however confident
  * the cosine score looks.
  */
 
-import type { LocalIndex, MetadataFilter } from 'vectra'
+import type { ChunkFilter, IndexBackend } from './index-backend.js'
 import { organizationalUnits } from './documents.js'
 import { embed } from './embed.js'
 
@@ -55,6 +58,7 @@ export interface SearchHit {
   /** Fused RRF score. Comparable within one result set, not across queries. */
   score: number
   vector_score: number
+  vector_candidate: boolean
   lexical_score: number
   /** Query terms this chunk actually contains. */
   matched_terms: string[]
@@ -65,7 +69,7 @@ export interface SearchResult {
   hits: SearchHit[]
   /** Content terms the query was reduced to, after stopwords and stemming. */
   query_terms: string[]
-  /** Candidates pulled from the vector index before fusion. */
+  /** Candidates pulled from the index before fusion. */
   candidates: number
 }
 
@@ -74,6 +78,8 @@ export interface SearchOptions {
   filterWg?: string
   /** Keep every matching chunk instead of the best one per document. */
   allChunks?: boolean
+  /** The query's embedding, when already computed. */
+  vector?: number[]
 }
 
 /**
@@ -131,16 +137,16 @@ export function matchesWg(units: string[], filterWg: string): boolean {
 /**
  * Every distinct serialized organizational_unit value in the index.
  *
- * Cached per index instance. Vectra reads the index file once and keeps it in
- * memory for the life of the LocalIndex, so this cannot go staler than the
- * items it describes: a reingest needs a server restart either way.
+ * Cached per backend instance. A backend opened by the server reads its index
+ * once and keeps it for its lifetime, so this cannot go staler than the items
+ * it describes: a reingest needs a server restart either way.
  */
-const unitValues = new WeakMap<LocalIndex, Promise<string[]>>()
+const unitValues = new WeakMap<IndexBackend, Promise<string[]>>()
 
-function distinctUnitValues(index: LocalIndex): Promise<string[]> {
+function distinctUnitValues(index: IndexBackend): Promise<string[]> {
   let cached = unitValues.get(index)
   if (!cached) {
-    cached = index.listItems().then((items) => {
+    cached = index.listChunks().then((items) => {
       const values = new Set<string>()
       for (const item of items) {
         const raw = item.metadata.organizational_unit
@@ -154,25 +160,23 @@ function distinctUnitValues(index: LocalIndex): Promise<string[]> {
 }
 
 /**
- * A vectra metadata filter for a working-group substring, or null when no
- * indexed value matches.
+ * A backend filter for a working-group substring, or null when no indexed
+ * value matches.
  *
- * Vectra applies a filter to every item *before* ranking, so a filtered query
- * ranks the whole working group rather than whatever survived of a global top
- * N. But its operators are equality only ($eq, $in, ...): no substring, and no
- * array membership, because metadata cannot hold arrays. So the substring is
- * resolved here against the distinct serialized values, and the exact ones
- * that match are handed to vectra as an $in list.
+ * Backends filter on exact values only: no substring, and no array membership,
+ * because chunk metadata holds organizational_unit serialized. So the
+ * substring is resolved here against the distinct serialized values, and the
+ * exact ones that match are handed to the backend.
  */
-async function wgFilter(index: LocalIndex, filterWg: string): Promise<MetadataFilter | null> {
+async function wgFilter(index: IndexBackend, filterWg: string): Promise<ChunkFilter | null> {
   const matching = (await distinctUnitValues(index)).filter((value) =>
     matchesWg(organizationalUnits({ organizational_unit: value }), filterWg)
   )
-  return matching.length > 0 ? { organizational_unit: { $in: matching } } : null
+  return matching.length > 0 ? { organizational_unit: matching } : null
 }
 
 export async function search(
-  index: LocalIndex,
+  index: IndexBackend,
   query: string,
   limit: number,
   options: SearchOptions = {}
@@ -183,7 +187,7 @@ export async function search(
   // The working-group filter runs inside the vector query, not on its output.
   // Filtering the top N afterwards left a small task force with nothing when
   // its chunks never made the global top N, however well they matched.
-  let filter: MetadataFilter | undefined
+  let filter: ChunkFilter | undefined
   if (options.filterWg) {
     const resolved = await wgFilter(index, options.filterWg)
     if (resolved === null) {
@@ -192,13 +196,22 @@ export async function search(
     filter = resolved
   }
 
-  const candidates = await index.queryItems(await embed(query), query, depth, filter)
+  const vector = options.vector ?? (await embed(query))
+  const [byVector, byText] = await Promise.all([
+    index.queryVector(vector, depth, filter),
+    index.queryText && terms.length > 0 ? index.queryText(terms.join(' '), vector, depth, filter) : [],
+  ])
+  const candidates = byVector.map((c) => ({ ...c, vectorScore: c.score, vectorCandidate: true }))
+  const pooled = new Set(byVector.map((c) => c.id))
+  for (const c of byText) {
+    if (!pooled.has(c.id)) candidates.push({ ...c, vectorCandidate: false })
+  }
 
   if (candidates.length === 0) {
     return { hits: [], query_terms: terms, candidates: 0 }
   }
 
-  const texts = candidates.map((r) => (r.item.metadata.text as string) ?? '')
+  const texts = candidates.map((r) => (r.metadata.text as string) ?? '')
   const counts = texts.map(termCounts)
 
   // Document frequency across the candidate set only. A term present in every
@@ -230,11 +243,13 @@ export async function search(
     }
 
     return {
-      metadata: result.item.metadata as Record<string, unknown>,
-      vector_score: result.score,
+      metadata: result.metadata,
+      vector_score: result.vectorScore,
+      vector_candidate: result.vectorCandidate,
       lexical_score: idfTotal > 0 ? lexical / idfTotal : 0,
       matched_terms: matched,
-      vectorRank: i,
+      // Lexical-only candidates rank after every vector candidate.
+      vectorRank: Math.min(i, byVector.length),
     }
   })
 
@@ -272,6 +287,7 @@ export async function search(
     hits.push({
       score: hit.score,
       vector_score: hit.vector_score,
+      vector_candidate: hit.vector_candidate,
       lexical_score: hit.lexical_score,
       matched_terms: hit.matched_terms,
       metadata: hit.metadata,

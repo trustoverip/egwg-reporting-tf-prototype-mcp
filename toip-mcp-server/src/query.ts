@@ -1,12 +1,7 @@
-import { LocalIndex } from 'vectra'
-import path from 'path'
-import { fileURLToPath } from 'url'
 import { documentStore, invalidDocumentIds, toSearchResult } from './documents.js'
 import { summarizeResolutions } from './resolution-summary.js'
+import { openBackend } from './open-backend.js'
 import { search } from './search.js'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const index = new LocalIndex(path.join(__dirname, '..', '.index'))
 
 const usage = `Usage: npm run query -- [options] "your question"
 
@@ -69,7 +64,8 @@ if (!query) {
   process.exit(1)
 }
 
-if (!(await index.isIndexCreated())) {
+const index = await openBackend({ readOnly: true })
+if (!(await index.isCreated())) {
   console.error('No index found. Run `npm run ingest` first.')
   process.exit(1)
 }
