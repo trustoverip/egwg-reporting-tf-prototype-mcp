@@ -1,5 +1,15 @@
 # End-to-end prototype: runbook, evidence and limitations
 
+## Current baseline and evidence (December 4, 2026)
+
+The current upstream `main` baseline is [`5989c25`](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/commit/5989c252125dbc4088574abcef966d48de7b380b), including the merged [index consistency diagnostics (#25)](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/25), [synthetic validation package (#34)](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/34), and [optional WARM backend (#42)](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/42). The [current synthetic workflow](../.github/workflows/prototype-e2e.yml) runs the acquisition-to-MCP consumer path independently with `TOIP_INDEX_BACKEND=vectra` and `TOIP_INDEX_BACKEND=warm`.
+
+At this pinned revision, [Python identity](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/actions/runs/47254078598), [TypeScript contract](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/actions/runs/47254078569), and [synthetic end-to-end jobs for both backends](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/actions/runs/47254078583) completed successfully. These are fixture-bound test results, not a real-corpus relevance verdict, verified source authenticity, independent interoperability assessment, or acceptance of [issue #26](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/issues/26).
+
+Each backend's job publishes a distinct 14-day synthetic artifact, `prototype-e2e-evidence-vectra` or `prototype-e2e-evidence-warm`, containing the manifest, CLI result, MCP report and normalization failure report. The manifest identifies the actual executed revision; the historical comparison baseline below must not be mistaken for the code executed today. [Retrieval evaluation PR #23](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/23) remains open and does not establish adjudicated real-source relevance.
+
+The historical results in the following sections remain valid **only for the revisions and fixtures identified there**. Earlier observed defects corrected on `main` must not be reclassified as present failures; historical successful execution must not be reclassified as acceptance of the current implementation.
+
 ## At a glance
 
 This suite tests the **existing** ToIP knowledge-retrieval pipeline, from generated source artifacts through normalization and indexing to calls made by an actual MCP stdio client. It is a **synthetic demonstration** and a diagnostic baseline for [upstream issue #26](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/issues/26), not a production deployment or a new implementation of the pipeline.
@@ -8,15 +18,15 @@ This suite tests the **existing** ToIP knowledge-retrieval pipeline, from genera
 | --- | --- |
 | Can an unfamiliar contributor reproduce a complete test without organizational credentials? | **Yes:** the Actions workflow has successfully executed the local synthetic path. |
 | Has it been tested with real ToIP meeting and wiki knowledge? | **No:** a representative authorized corpus and human-adjudicated relevance evaluation are still required. |
-| Is all tested behavior correct? | **No:** missing curated parent records can yield normal-looking retrieval results on the pinned upstream baseline; see [PR #24](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/24). |
-| Does green CI mean issue #26 is closed? | **No:** CI means the declared test procedure executed successfully, including observation of an expected known defect. |
+| Is all tested behavior correct? | **Not fully established:** a missing-parent false-success was observed on a historical baseline and addressed by merged [PR #24](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/24). Current synthetic checks pass; approved real-source evaluation remains outstanding. |
+| Does green CI mean issue #26 is closed? | **No:** current CI verifies the declared synthetic behavior on both backends. It does not adjudicate real-corpus relevance or close the remaining acceptance criteria. |
 | Where should a reviewer begin? | [Run the demonstration](#run-the-demonstration), then [interpret the evidence](#how-to-read-the-evidence) and [review the outstanding acceptance requirements](#what-remains-for-upstream-issue-26). |
 
 ### Reader paths
 
-**Adopter:** follow the local instructions and inspect the synthetic query and MCP report. **Reviewer:** use the pinned upstream baseline, the verified Actions run and the reported failure modes to judge the evidence. **Maintainer:** keep the three assurance PRs independent and reconcile real-corpus testing before determining whether #26 is complete.
+**Adopter:** follow the current local instructions and inspect the backend-specific synthetic query and MCP reports. **Reviewer:** bind each result to its executed commit, backend and fixture, and distinguish historical failure observations from current regression evidence. **Maintainer:** reconcile the still-open evaluation PR #23 and approved real-source evidence before determining whether #26 can be accepted.
 
-## Observed results and disposition (2026-11-11)
+## Historical observed results and disposition (2026-11-11)
 
 [Actions run 43013672692](https://github.com/sankarshanmukhopadhyay/egwg-reporting-tf-prototype-mcp/actions/runs/43013672692)
 completed successfully for branch commit `0ccf1aa785a63977c39b1544c762fd4491eb978c`. An earlier [substantive test run](https://github.com/sankarshanmukhopadhyay/egwg-reporting-tf-prototype-mcp/actions/runs/43013470881) passed at `2b621924`; subsequent documentation-only commits were revalidated by the latest run.
@@ -41,7 +51,7 @@ negative-case evidence; this paragraph reports the earlier baseline run.
 
 This result describes the tested commit, not future changes. Recheck Actions on any subsequent review head.
 
-### Current-main regression disposition (November 16, 2026)
+### Historical regression disposition (November 16, 2026)
 
 The source baseline has advanced beyond the historical pinned run. PRs #24, #35 and #36 have merged, and Manthan independently replayed their affected cases. Current
 registry-aware curation refuses a missing or invalid ingestion registry without
@@ -100,9 +110,7 @@ The target for upstream contribution is
 [issue #26](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/issues/26).
 
 The historical control baseline is upstream commit
-`7c35c6ba2dde40bd451bafe03685748167299271` (PR #22 integrated).
-Fork branch: `test/end-to-end-prototype-validation`. No unmerged work from
-#23, #24, or #25 is silently incorporated.
+`7c35c6ba2dde40bd451bafe03685748167299271` (PR #22 integrated), originally assessed on fork branch `test/end-to-end-prototype-validation`. Those observations do not represent the current `main` revision or include subsequent merged changes.
 
 ## What gets exercised
 
@@ -125,9 +133,9 @@ Requirements: Python 3.12, Node.js 24, npm and network access **once** for
 dependency and embedding-model installation. No account credentials, Zoom
 download, or external ToIP corpus are needed for this synthetic demonstration.
 The first `fastembed` invocation downloads a model, so an offline runtime
-with no cached model cannot finish the indexing stage. The commands use `npm ci` rather than `npm install` to honor the lockfile. The `--rebuild` flag **deletes the index at `toip-mcp-server/.index`**; run in a disposable checkout or preserve any existing local index first.
+with no cached model cannot finish the indexing stage. The commands use `npm ci` rather than `npm install` to honor the lockfile. The `--rebuild` flag **deletes the selected backend index** (`toip-mcp-server/.index` for Vectra, `.index-warm` for WARM); run in a disposable checkout or preserve any existing local index first.
 
-Clone or check out this fork's `test/end-to-end-prototype-validation` branch and run the following commands **from the repository root**. The data generator creates an isolated corpus; the indexer writes to `toip-mcp-server/.index`.
+Check out upstream `main` at the revision you intend to validate and run the following commands **from the repository root**. Record that revision with the resulting evidence. The data generator creates an isolated corpus; these default commands use Vectra at `toip-mcp-server/.index`.
 
 ```bash
 cd mcp_data_generation
@@ -145,6 +153,17 @@ npm run ingest -- --data ../.prototype-demo/curated
 TOIP_DATA_DIR=../.prototype-demo/curated npm run query -- --json "governance framework"
 TOIP_DEMO_OUTPUT=../.prototype-demo node test/prototype-client.mjs
 ```
+
+To exercise the **same generated fixture** with the optional WARM backend, execute the index and consumer steps again from `toip-mcp-server`, selecting its separate index path:
+
+```bash
+TOIP_INDEX_BACKEND=warm npm run ingest -- --data ../.prototype-demo/curated --rebuild
+TOIP_INDEX_BACKEND=warm npm run ingest -- --data ../.prototype-demo/curated
+TOIP_INDEX_BACKEND=warm TOIP_DATA_DIR=../.prototype-demo/curated npm run query -- --json "governance framework"
+TOIP_INDEX_BACKEND=warm TOIP_DEMO_OUTPUT=../.prototype-demo node test/prototype-client.mjs
+```
+
+These invocations use the same corpus but distinct backend stores; they do not independently evaluate real-world relevance. If the optional `warm-memory` dependency is unavailable, do not treat a skipped WARM test as a WARM PASS.
 
 `tests.prototype_demo` intentionally refuses an existing non-empty output
 directory. To rerun from scratch, select a **new empty output directory** and
@@ -168,7 +187,7 @@ uploads the synthetic CLI output as `query.json`.
 
 The manifest records `executed_commit` from the checked-out Git revision and `tracked_source_modified` for tracked working-tree changes. A missing Git revision is recorded as `null`, never replaced with the historical control. `reference_baseline` names the earlier comparison point, not the code executed. Untracked source files are not covered by the tracked-change flag; use a clean checkout for repeatable evidence.
 
-The workflow publishes the four synthetic evidence files under its **prototype-e2e-evidence** artifact (14-day retention); the files also remain under `.prototype-demo/` when run locally:
+The workflow publishes the four synthetic evidence files under **one artifact per backend**, `prototype-e2e-evidence-vectra` and `prototype-e2e-evidence-warm` (14-day retention); the files also remain under `.prototype-demo/` when run locally:
 
 | File | What it establishes | What it cannot establish |
 | --- | --- | --- |
@@ -232,14 +251,13 @@ The existing work is complementary:
 - [#25](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/25)
   supplies read-only index consistency diagnostics.
 
-Keep these PRs independent. Evaluate their **current reviewed heads** once
-integrated and refresh the baseline explicitly. Do not duplicate production
+PRs #24 and #25 have merged; preserve their review-head evidence as historical, not as current candidates. PR #23 remains open and must be assessed on its actual head before its behavior can be attributed to `main`. Refresh the baseline explicitly when comparing integration outcomes. Do not duplicate production
 logic inside this demonstrator. Manthan's independent findings are attributed in the consolidated evidence
 above. His [scripts and logs](https://gist.github.com/ManthanNimodiya/022069a5186d763b4686cf4e22265449) are available as independently supplied evidence; they are not executed by this workflow.
 
-Before upstream merge: confirm required contribution/DCO policy; verify the
-current branch head in Actions; run system-level adversarial review; disclose
-residual findings; obtain independent code and governance acceptance.
+For subsequent contributions: confirm required contribution/DCO policy; verify the
+current review head in Actions; run proportionate system-level adversarial review;
+disclose residual findings; obtain independent review and authorized acceptance.
 An AI-assisted implementation or self-review is not independent review.
 
 ## Current limits
@@ -253,7 +271,7 @@ may depend on availability of external hosting. These are deliberate
 limitations, not implicitly completed issue #26 acceptance criteria.
 
 
-## PR review-head assessment (updated November 23, 2026)
+## Historical PR review-head assessment (updated November 23, 2026)
 
 The following distinguishes historical candidate assessments from subsequent merges and independent replays. The pinned baseline `7c35c6b` does not include these changes.
 
@@ -263,7 +281,7 @@ The following distinguishes historical candidate assessments from subsequent mer
 | [#24](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/24) | Historical candidate `a85f169`; merged | Missing/mismatched normalized parent yielded ordinary result | Corrective retrieval behavior merged; Manthan subsequently replayed the missing-parent case on #36's head. Does not establish source authenticity. |
 | [#25](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/25) | Review head `1b3d7b6`; newer amendments pending CI | Stale index and missing parent can remain unnoticed until retrieval | Manthan replayed 13/13 tests and reported SAID integrity, empty-content and diagnostic aggregation gaps. The read-only utility does not repair the index. |
 
-**Evidence classification:** the historical candidate assessment is distinct from Manthan's later independent replay of #25, #35 and #36. This suite has not run his entire external matrix. #23 and amended #25 still require their own CI and maintainer review. The pinned historical control excludes these merged fixes; current branch execution is separately identified in the generated manifest.
+**Evidence classification:** the historical candidate assessment is distinct from Manthan's later independent replay of #25, #35 and #36. This suite has not run his entire external matrix. Since this dated assessment, #25 has merged; #23 remains open and requires its own review. The pinned historical control excludes subsequent fixes; current branch execution is separately identified in the generated manifest.
 
 **External independent contribution:** Manthan's [MCP SDK scripts and failure logs](https://gist.github.com/ManthanNimodiya/022069a5186d763b4686cf4e22265449) were supplied after the first validation report. They are linked for reproducibility, not misrepresented as incorporated into this CI workflow.
 
