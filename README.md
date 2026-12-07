@@ -14,7 +14,7 @@ A prototype for retrieving organizational knowledge through the Model Context Pr
 | Retrieval | Local MCP `search` and `list_documents` tools; CLI query path; missing/mismatched parent suppression and v1 document-SAID verification | Search combines semantic and keyword ranking. Unresolved or altered document joins are withheld; a valid SAID does not authenticate the originating source. |
 | Tests | Python identity/normalization checks; TypeScript contract, backend and retrieval-integrity tests; synthetic acquisition-to-MCP CI on Vectra and WARM | Successful synthetic execution does not establish source authenticity, real-corpus relevance or production readiness. |
 
-**Scope:** The implementation supports current-state retrieval. It does not provide historical as-of or bitemporal queries. Temporal identity, observation history and retention limitations are being assessed in [PR #29](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/29), which is proposed work rather than a merged capability.
+**Scope:** The implementation supports current-state retrieval. It does not provide historical as-of or bitemporal queries. The proposed [temporal lifecycle assessment](docs/temporal-lifecycle.md) ([PR #29](https://github.com/trustoverip/egwg-reporting-tf-prototype-mcp/pull/29)) describes document identity, observation timestamps, supersession and retention boundaries, without claiming a merged historical-query capability.
 
 ## How it fits together
 
