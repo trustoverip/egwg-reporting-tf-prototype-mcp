@@ -91,6 +91,10 @@ const results = joined.flatMap(({ resolution, hit }) =>
     : []
 )
 
+// Set the status and let the process end: process.exit() while onnxruntime's
+// thread pool is still alive aborts on macOS with exit status 134.
+process.exitCode = summary.exitCode
+
 if (asJson) {
   console.log(
     JSON.stringify(
@@ -99,33 +103,36 @@ if (asJson) {
       2
     )
   )
-  process.exit(summary.exitCode)
+} else {
+  printSummary()
 }
 
-console.log(`query terms: ${result.query_terms.join(', ') || '(none)'}`)
-console.log(`candidates:  ${result.candidates}`)
-if (unresolved.length) console.error(`Retrieval integrity: ${unresolved.length} unresolved join(s) withheld.`)
-console.log('')
-
-if (results.length === 0) {
-  console.log(unresolved.length ? 'No provenance-resolved results.' : 'No results.')
-  process.exit(summary.exitCode)
-}
-
-for (const [i, r] of results.entries()) {
-  console.log(
-    `${i + 1}. ${r.title || '(untitled)'}  (${r.date})  [${r.project} / ${r.content_type}]`
-  )
-  console.log(
-    `   fused=${r.score.toFixed(4)}  vector=${r.vector_score.toFixed(3)}` +
-      `  lexical=${r.lexical_score.toFixed(3)}  ${r.chunk_id}`
-  )
-  console.log(
-    `   matched: ${r.matched_terms.length ? r.matched_terms.join(', ') : '(none)'}`
-  )
-  if (textChars > 0) {
-    const text = r.text.replace(/\s+/g, ' ').slice(0, textChars)
-    console.log(`   ${text}${text.length >= textChars ? '…' : ''}`)
-  }
+function printSummary(): void {
+  console.log(`query terms: ${result.query_terms.join(', ') || '(none)'}`)
+  console.log(`candidates:  ${result.candidates}`)
+  if (unresolved.length) console.error(`Retrieval integrity: ${unresolved.length} unresolved join(s) withheld.`)
   console.log('')
+
+  if (results.length === 0) {
+    console.log(unresolved.length ? 'No provenance-resolved results.' : 'No results.')
+    return
+  }
+
+  for (const [i, r] of results.entries()) {
+    console.log(
+      `${i + 1}. ${r.title || '(untitled)'}  (${r.date})  [${r.project} / ${r.content_type}]`
+    )
+    console.log(
+      `   fused=${r.score.toFixed(4)}  vector=${r.vector_score.toFixed(3)}` +
+        `  lexical=${r.lexical_score.toFixed(3)}  ${r.chunk_id}`
+    )
+    console.log(
+      `   matched: ${r.matched_terms.length ? r.matched_terms.join(', ') : '(none)'}`
+    )
+    if (textChars > 0) {
+      const text = r.text.replace(/\s+/g, ' ').slice(0, textChars)
+      console.log(`   ${text}${text.length >= textChars ? '…' : ''}`)
+    }
+    console.log('')
+  }
 }
