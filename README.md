@@ -50,6 +50,8 @@ The primary components are:
 
 **Identity and evidence boundaries.** A Normalized Document SAID identifies an exact serialized record, including its provenance metadata; it does not identify a meeting or wiki page independently of revisions. Source-reference fields and content hashes help trace records, but do not independently establish the authenticity or authority of the source. An index hit is not a verified historical assertion.
 
+For audience-specific instructions, see the [Operator and administration guide](docs/operator-guide.md).
+
 ## Try the local pipeline
 
 The operational path below distinguishes **creating an index** from **using it to retrieve results**. The MCP server and CLI read indexed chunks and resolve document metadata from the curated directory at query time.
