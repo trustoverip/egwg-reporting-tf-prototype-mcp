@@ -22,3 +22,8 @@ jobs:
         run: node --test evaluation/evaluate.test.mjs
       - name: Check synthetic fixture output
         run: node evaluation/evaluate.mjs evaluation/example-cases.json evaluation/example-results.json 5 > /tmp/evaluation-report.json
+
+      - name: Test reporting evidence register
+        run: |
+          node --test evaluation/reporting/check-register.test.mjs
+          node evaluation/reporting/check-register.mjs evaluation/reporting/register.example.json
