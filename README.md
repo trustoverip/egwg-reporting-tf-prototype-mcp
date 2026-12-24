@@ -102,6 +102,8 @@ npm start
 
 For a custom curated directory, set `TOIP_DATA_DIR` for retrieval as well as selecting `--data` during ingestion. The [server guide](toip-mcp-server/README.md#index-backends) documents backend selection (`TOIP_INDEX_BACKEND=vectra` by default, `warm` optional), separate index paths, lifecycle operations, MCP client configuration and search options. The backend choice does not change the normalized-document source of truth. **Do not run destructive index rebuild or pruning commands against an existing corpus without understanding their effects.**
 
+For agent onboarding and worked retrieval examples, see the [consumer guide](docs/consumer-guide.md).
+
 ### MCP tools
 
 - **`search`** returns ranked passages with matching-term information and document/source references; it supports working-group filtering and an `all_chunks` option. Ranking is evidence of retrieval similarity, not source credibility or answer correctness.
