@@ -145,6 +145,23 @@ def _extract_source_identifier(file_path: Path) -> str:
     return file_path.name.split("_")[0]
 
 
+def source_reference(file_path: Path) -> tuple[str | None, str | None]:
+    """Return (source_identifier, source_url) as ingestion derives them.
+
+    A value with no local evidence is None: the identifier when the name is not
+    a Zoom export's, the URL when no metadata.json supplies one.
+    """
+    if not _is_zoom_export_file(file_path):
+        return None, None
+
+    try:
+        source_url = _load_metadata(file_path).get("source_url")
+    except FileNotFoundError:
+        source_url = None
+
+    return _extract_source_identifier(file_path), source_url or None
+
+
 def _build_document(
     file_path: Path,
     content: str,

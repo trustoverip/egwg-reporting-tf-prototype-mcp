@@ -10,6 +10,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from src.parsers import zoom
+
 ATTRIBUTION = ("authoritative_source", "collector_observation", "local_fallback",
                "manual_entry", "unknown")
 
@@ -38,20 +40,23 @@ def build_catalog(raw_dir: Path, registry: dict) -> dict[str, dict]:
             raise ValueError(f"registry/source digest mismatch for {key!r}")
         artifact_id = f"sha256:{digest}"
         source_system = rel.parts[0] if len(rel.parts) > 1 else None
+        source_identifier = source_url = None
+        if source_system and source_system.lower() == "zoom":
+            source_identifier, source_url = zoom.source_reference(raw_dir / rel)
         observation = {
             "registry_path": rel.as_posix(),
             "file_name": location.name,
             "source_system": source_system,
-            "source_identifier": None,
-            "source_url": None,
+            "source_identifier": source_identifier,
+            "source_url": source_url,
             "source_last_modified": None,
             "collected_at": None,
             "registry_first_processed_at": entry.get("processed_at"),
             "provenance_attribution": {
                 "artifact_id": "collector_observation",
                 "source_system": "local_fallback" if source_system else "unknown",
-                "source_identifier": "unknown",
-                "source_url": "unknown",
+                "source_identifier": "local_fallback" if source_identifier else "unknown",
+                "source_url": "local_fallback" if source_url else "unknown",
                 "source_last_modified": "unknown",
                 "collected_at": "unknown",
                 "registry_first_processed_at": (
