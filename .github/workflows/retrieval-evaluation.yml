@@ -22,3 +22,6 @@ jobs:
         run: node --test evaluation/evaluate.test.mjs
       - name: Check synthetic fixture output
         run: node evaluation/evaluate.mjs evaluation/example-cases.json evaluation/example-results.json 5 > /tmp/evaluation-report.json
+
+      - name: Test reporting corpus selection
+        run: node --test evaluation/corpus/select.test.mjs
