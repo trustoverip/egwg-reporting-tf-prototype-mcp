@@ -42,7 +42,7 @@ def build_catalog(raw_dir: Path, registry: dict) -> dict[str, dict]:
         source_system = rel.parts[0] if len(rel.parts) > 1 else None
         source_identifier = source_url = None
         if source_system and source_system.lower() == "zoom":
-            source_identifier, source_url = zoom.source_reference(raw_dir / rel)
+            source_identifier, source_url = zoom.source_reference(raw_dir / rel, raw_dir)
         observation = {
             "registry_path": rel.as_posix(),
             "file_name": location.name,

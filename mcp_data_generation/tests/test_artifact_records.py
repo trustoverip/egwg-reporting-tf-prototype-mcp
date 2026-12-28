@@ -63,6 +63,39 @@ class ArtifactCatalogTests(TestCase):
             self.assertEqual(observation[field], getattr(document, field))
             self.assertEqual(observation["provenance_attribution"][field], "local_fallback")
 
+    def test_zoom_metadata_outside_raw_is_not_evidence(self):
+        name = "GMT20261001-145557_Recording.summary.md"
+        source = self.raw / "zoom" / name
+        source.write_bytes(self.data)
+        (self.raw / "zoom" / "nested").mkdir()
+        outside = self.root / "metadata.json"
+        outside.write_text(json.dumps({
+            "project": "ToIP", "organizational_unit": ["EGWG"], "title": "EGWG",
+            "source_url": "https://example.org/outside",
+        }), encoding="utf-8")
+
+        def assert_url_unknown(key):
+            [record] = build_catalog(self.raw, {key: {"file_hash": self.digest}}).values()
+            observation = record["observations"][0]
+            self.assertEqual(observation["source_identifier"], "GMT20261001-145557")
+            self.assertIsNone(observation["source_url"])
+            self.assertEqual(observation["provenance_attribution"]["source_url"], "unknown")
+
+        assert_url_unknown(f"zoom/{name}")
+        self.assertEqual(zoom.process(source).source_url, "https://example.org/outside")
+
+        # The key resolves inside raw, but its unresolved parents pass through the root.
+        assert_url_unknown(f"zoom/nested/../../../raw/zoom/{name}")
+
+        # A linked file still governs the folder, so an ancestor must not replace it.
+        (self.raw / "metadata.json").write_text(
+            json.dumps({"source_url": "https://example.org/ancestor"}), encoding="utf-8")
+        try:
+            (self.raw / "zoom" / "metadata.json").symlink_to(outside)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        assert_url_unknown(f"zoom/{name}")
+
     def test_other_sources_keep_unknown_reference(self):
         name = "GMT20261001-145557_Recording.transcript.vtt"
         (self.raw / "confluence").mkdir()

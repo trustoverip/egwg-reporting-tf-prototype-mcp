@@ -145,17 +145,19 @@ def _extract_source_identifier(file_path: Path) -> str:
     return file_path.name.split("_")[0]
 
 
-def source_reference(file_path: Path) -> tuple[str | None, str | None]:
-    """Return (source_identifier, source_url) as ingestion derives them.
+def source_reference(file_path: Path, raw_dir: Path) -> tuple[str | None, str | None]:
+    """Return (source_identifier, source_url) from evidence inside raw_dir.
 
-    A value with no local evidence is None: the identifier when the name is not
-    a Zoom export's, the URL when no metadata.json supplies one.
+    raw_dir must be resolved. A value with no local evidence is None: the
+    identifier when the name is not a Zoom export's, the URL when no
+    metadata.json within raw_dir supplies one. Ingestion has no such bound, so
+    a v1 document can carry a URL that is None here.
     """
     if not _is_zoom_export_file(file_path):
         return None, None
 
     try:
-        source_url = _load_metadata(file_path).get("source_url")
+        source_url = _load_metadata(file_path, within=raw_dir).get("source_url")
     except FileNotFoundError:
         source_url = None
 
@@ -184,12 +186,16 @@ def _build_document(
     )
 
 
-def _load_metadata(file_path: Path) -> dict:
+def _load_metadata(file_path: Path, within: Path | None = None) -> dict:
     current_path = file_path.parent
 
     while current_path != current_path.parent:
 
         metadata_file = current_path / "metadata.json"
+
+        # Resolved, so a symlink or ".." cannot lead outside the bound.
+        if within is not None and not metadata_file.resolve().is_relative_to(within):
+            break
 
         if metadata_file.exists():
             with open(metadata_file, "r", encoding="utf-8") as f:
