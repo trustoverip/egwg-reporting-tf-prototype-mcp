@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from src.artifact_records import build_catalog, main
+from src.parsers import zoom
 
 
 class ArtifactCatalogTests(TestCase):
@@ -34,6 +35,75 @@ class ArtifactCatalogTests(TestCase):
         self.assertEqual(observation["provenance_attribution"]["source_system"], "local_fallback")
         self.assertEqual(observation["registry_first_processed_at"], "2026-10-01T10:00:00+00:00")
         self.assertIsNone(observation["source_identifier"])
+
+    def test_zoom_source_reference_matches_ingestion(self):
+        folder = self.raw / "zoom" / "egwg"
+        folder.mkdir()
+        name = "GMT20261001-145557_Recording.transcript.vtt"
+        data = b"WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHello\n"
+        (folder / name).write_bytes(data)
+        registry = {f"zoom/egwg/{name}": {"file_hash": hashlib.sha256(data).hexdigest()}}
+
+        def observe():
+            [record] = build_catalog(self.raw, registry).values()
+            return record["observations"][0]
+
+        observation = observe()
+        self.assertEqual(observation["source_identifier"], "GMT20261001-145557")
+        self.assertIsNone(observation["source_url"])
+        self.assertEqual(observation["provenance_attribution"]["source_url"], "unknown")
+
+        (folder / "metadata.json").write_text(json.dumps({
+            "project": "ToIP", "organizational_unit": ["EGWG"], "title": "EGWG",
+            "source_url": "https://example.org/meetings",
+        }), encoding="utf-8")
+        observation = observe()
+        document = zoom.process(folder / name)
+        for field in ("source_identifier", "source_url"):
+            self.assertEqual(observation[field], getattr(document, field))
+            self.assertEqual(observation["provenance_attribution"][field], "local_fallback")
+
+    def test_zoom_metadata_outside_raw_is_not_evidence(self):
+        name = "GMT20261001-145557_Recording.summary.md"
+        source = self.raw / "zoom" / name
+        source.write_bytes(self.data)
+        (self.raw / "zoom" / "nested").mkdir()
+        outside = self.root / "metadata.json"
+        outside.write_text(json.dumps({
+            "project": "ToIP", "organizational_unit": ["EGWG"], "title": "EGWG",
+            "source_url": "https://example.org/outside",
+        }), encoding="utf-8")
+
+        def assert_url_unknown(key):
+            [record] = build_catalog(self.raw, {key: {"file_hash": self.digest}}).values()
+            observation = record["observations"][0]
+            self.assertEqual(observation["source_identifier"], "GMT20261001-145557")
+            self.assertIsNone(observation["source_url"])
+            self.assertEqual(observation["provenance_attribution"]["source_url"], "unknown")
+
+        assert_url_unknown(f"zoom/{name}")
+        self.assertEqual(zoom.process(source).source_url, "https://example.org/outside")
+
+        # The key resolves inside raw, but its unresolved parents pass through the root.
+        assert_url_unknown(f"zoom/nested/../../../raw/zoom/{name}")
+
+        # A linked file still governs the folder, so an ancestor must not replace it.
+        (self.raw / "metadata.json").write_text(
+            json.dumps({"source_url": "https://example.org/ancestor"}), encoding="utf-8")
+        try:
+            (self.raw / "zoom" / "metadata.json").symlink_to(outside)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        assert_url_unknown(f"zoom/{name}")
+
+    def test_other_sources_keep_unknown_reference(self):
+        name = "GMT20261001-145557_Recording.transcript.vtt"
+        (self.raw / "confluence").mkdir()
+        (self.raw / "confluence" / name).write_bytes(self.data)
+        result = build_catalog(self.raw, {f"confluence/{name}": {"file_hash": self.digest}})
+        observation = result[f"sha256:{self.digest}"]["observations"][0]
+        self.assertIsNone(observation["source_identifier"])
+        self.assertEqual(observation["provenance_attribution"]["source_identifier"], "unknown")
 
     def test_identical_bytes_preserve_distinct_observations(self):
         (self.raw / "zoom" / "second.vtt").write_bytes(self.data)
