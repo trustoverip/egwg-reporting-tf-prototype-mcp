@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Q1",
+    "question": "Which deliverables were actually completed or published during the period?",
+    "category": "deliverables"
+  },
+  {
+    "id": "Q2",
+    "question": "Which decisions were explicitly agreed, and which proposals remained under discussion?",
+    "category": "decisions"
+  },
+  {
+    "id": "Q3",
+    "question": "What activities and participation are documented, without inferring attendance from mentions?",
+    "category": "activity"
+  },
+  {
+    "id": "Q4",
+    "question": "What progress against stated goals is evidenced?",
+    "category": "progress"
+  },
+  {
+    "id": "Q5",
+    "question": "What challenges and unresolved dependencies remained?",
+    "category": "challenges"
+  },
+  {
+    "id": "Q6",
+    "question": "What future priorities were proposed or agreed, rather than completed?",
+    "category": "priorities"
+  }
+]

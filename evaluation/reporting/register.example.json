@@ -1,0 +1,32 @@
+{
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-07-01"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "document_id": "synthetic-doc",
+      "chunk_id": "synthetic-doc#chunk-001",
+      "locator": "synthetic meeting summary",
+      "passage": "The group agreed to publish a guide next month."
+    }
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "category": "priorities",
+      "status": "plan",
+      "event_date": "2026-03-01",
+      "text": "The group planned publication of a guide.",
+      "source_ids": [
+        "s1"
+      ],
+      "review": "supported",
+      "include": true
+    }
+  ],
+  "gaps": [
+    "Publication itself is not evidenced."
+  ]
+}
