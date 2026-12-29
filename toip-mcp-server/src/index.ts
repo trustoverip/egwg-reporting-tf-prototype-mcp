@@ -22,7 +22,7 @@ server.tool(
   {
     query: z.string().describe('Natural language search query'),
     top_k: z.number().int().min(1).max(20).default(5).describe('Number of results to return'),
-    filter_wg: z.string().optional().describe('Filter by working group (e.g. "Ecosystem Governance Working Group")'),
+    filter_wg: z.string().optional().describe('Only results whose working group contains this text (e.g. "EGWG")'),
     all_chunks: z
       .boolean()
       .default(false)
@@ -105,7 +105,7 @@ server.tool(
     filter_wg: z
       .string()
       .optional()
-      .describe('Only documents whose working group contains this text (e.g. "Ecosystem Governance")'),
+      .describe('Only documents whose working group contains this text (e.g. "EGWG")'),
     content_type: z
       .string()
       .optional()
