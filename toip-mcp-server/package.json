@@ -15,7 +15,7 @@
     "compare-backends": "tsx test/compare-backends.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "fastembed": "^3.0.0",
     "vectra": "^0.15.0",
     "zod": "^4.6.7",
@@ -24,9 +24,9 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "optionalDependencies": {
-    "warm-memory": "0.7.7"
+    "warm-memory": "0.8.2"
   }
 }
